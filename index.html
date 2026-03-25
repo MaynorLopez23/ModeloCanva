@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Business Model Canvas</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f14;
+    --surface: #151820;
+    --surface2: #1c2030;
+    --border: rgba(255,255,255,0.07);
+    --text: #e8e6de;
+    --muted: #7a7d8a;
+    --gold: #c9a84c;
+    --gold-light: #f0d080;
+    --accent-purple: #7c6fcf;
+    --accent-teal: #3bbfa0;
+    --accent-coral: #e05c4b;
+    --accent-blue: #3d8fd4;
+    --accent-green: #4aae7a;
+    --accent-gray: #5a5e6a;
+    --accent-amber: #d4882a;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Fondo con textura sutil */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(201,168,76,0.08) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 24px 60px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* HEADER */
+  header {
+    text-align: center;
+    padding: 56px 0 40px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 48px;
+  }
+
+  .eyebrow {
+    font-size: 11px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 16px;
+    font-weight: 500;
+  }
+
+  header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(36px, 6vw, 64px);
+    font-weight: 900;
+    line-height: 1.05;
+    color: var(--text);
+  }
+
+  header h1 span {
+    color: var(--gold);
+    font-style: italic;
+  }
+
+  header p {
+    margin-top: 20px;
+    color: var(--muted);
+    font-size: 16px;
+    max-width: 560px;
+    margin-left: auto;
+    margin-right: auto;
+    line-height: 1.7;
+  }
+
+  /* CANVAS GRID */
+  .canvas-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.4fr 1fr 1fr;
+    grid-template-rows: auto auto auto;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  /* Fila de costos/ingresos */
+  .bottom-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .block {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 22px 20px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .block::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .block:hover {
+    transform: translateY(-3px);
+    border-color: rgba(255,255,255,0.15);
+    box-shadow: 0 16px 40px rgba(0,0,0,0.4);
+  }
+
+  .block:hover::before { opacity: 1; }
+  .block.active {
+    border-color: rgba(255,255,255,0.2);
+    transform: translateY(-3px);
+    box-shadow: 0 16px 40px rgba(0,0,0,0.5);
+  }
+  .block.active::before { opacity: 1; }
+
+  /* Colores por bloque */
+  .block-purple::before { background: var(--accent-purple); }
+  .block-purple.active, .block-purple:hover { background: rgba(124,111,207,0.08); }
+
+  .block-teal::before { background: var(--accent-teal); }
+  .block-teal.active, .block-teal:hover { background: rgba(59,191,160,0.08); }
+
+  .block-amber::before { background: var(--gold); }
+  .block-amber.active, .block-amber:hover { background: rgba(201,168,76,0.10); }
+
+  .block-coral::before { background: var(--accent-coral); }
+  .block-coral.active, .block-coral:hover { background: rgba(224,92,75,0.08); }
+
+  .block-blue::before { background: var(--accent-blue); }
+  .block-blue.active, .block-blue:hover { background: rgba(61,143,212,0.08); }
+
+  .block-gray::before { background: var(--accent-gray); }
+  .block-gray.active, .block-gray:hover { background: rgba(90,94,106,0.10); }
+
+  .block-green::before { background: var(--accent-green); }
+  .block-green.active, .block-green:hover { background: rgba(74,174,122,0.08); }
+
+  /* Layout especial: socios clave y clientes ocupan 2 filas */
+  .block-tall {
+    grid-row: span 2;
+  }
+
+  /* Contenido del bloque */
+  .block-num {
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    font-weight: 500;
+    opacity: 0.6;
+  }
+
+  .block-purple .block-num { color: var(--accent-purple); }
+  .block-teal .block-num { color: var(--accent-teal); }
+  .block-amber .block-num { color: var(--gold); }
+  .block-coral .block-num { color: var(--accent-coral); }
+  .block-blue .block-num { color: var(--accent-blue); }
+  .block-gray .block-num { color: var(--accent-gray); }
+  .block-green .block-num { color: var(--accent-green); }
+
+  .block-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.2;
+    margin-bottom: 8px;
+  }
+
+  .block-question {
+    font-size: 12px;
+    color: var(--muted);
+    font-style: italic;
+    line-height: 1.5;
+  }
+
+  .block-icon {
+    font-size: 22px;
+    margin-bottom: 10px;
+    display: block;
+  }
+
+  .click-hint {
+    font-size: 10px;
+    color: var(--muted);
+    margin-top: 14px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .block:hover .click-hint, .block.active .click-hint { opacity: 1; }
+
+  /* PANEL DE DETALLE */
+  #detail-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 40px;
+    margin-top: 32px;
+    display: none;
+    animation: slideDown 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  #detail-panel.visible { display: block; }
+
+  #detail-panel::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+  }
+
+  @keyframes slideDown {
+    from { opacity: 0; transform: translateY(-12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .detail-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+    margin-bottom: 32px;
+  }
+
+  .detail-icon {
+    font-size: 36px;
+    flex-shrink: 0;
+    width: 64px;
+    height: 64px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--surface2);
+  }
+
+  .detail-meta { flex: 1; }
+  .detail-step {
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    font-weight: 500;
+    margin-bottom: 6px;
+  }
+
+  #detail-panel h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.2;
+  }
+
+  .detail-body {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 20px;
+    margin-top: 8px;
+  }
+
+  .detail-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+  }
+
+  .detail-card h3 {
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    font-weight: 500;
+    margin-bottom: 12px;
+    opacity: 0.7;
+  }
+
+  .detail-card p, .detail-card li {
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+
+  .detail-card ul {
+    list-style: none;
+    padding: 0;
+  }
+
+  .detail-card li {
+    padding: 6px 0;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .detail-card li:last-child { border-bottom: none; }
+
+  .detail-card li::before {
+    content: '→';
+    flex-shrink: 0;
+    font-size: 12px;
+    margin-top: 2px;
+  }
+
+  .example-badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    background: var(--surface);
+  }
+
+  /* GUÍA DE IMPLEMENTACIÓN */
+  .impl-section {
+    margin-top: 48px;
+  }
+
+  .impl-section h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 26px;
+    font-weight: 700;
+    text-align: center;
+    margin-bottom: 8px;
+  }
+
+  .impl-section > p {
+    text-align: center;
+    color: var(--muted);
+    font-size: 14px;
+    margin-bottom: 32px;
+  }
+
+  .steps-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+  }
+
+  .step-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px 20px;
+    text-align: center;
+    position: relative;
+  }
+
+  .step-week {
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 8px;
+    font-weight: 500;
+  }
+
+  .step-card h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 16px;
+    margin-bottom: 10px;
+    color: var(--text);
+  }
+
+  .step-card p {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  .step-number {
+    position: absolute;
+    top: -14px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--gold);
+    color: var(--bg);
+    font-size: 12px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  footer {
+    text-align: center;
+    padding: 40px 0 20px;
+    border-top: 1px solid var(--border);
+    margin-top: 48px;
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  footer strong { color: var(--gold); }
+
+  /* RESPONSIVE */
+  @media (max-width: 768px) {
+    .canvas-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+    .block-tall { grid-row: span 1; }
+    .detail-body { grid-template-columns: 1fr; }
+    .steps-row { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <header>
+    <p class="eyebrow">Herramienta estratégica</p>
+    <h1>Business Model <span>Canvas</span></h1>
+    <p>Haz clic en cada bloque del lienzo para ver una explicación detallada, ejemplos prácticos y preguntas clave que debes responderte como emprendedor.</p>
+  </header>
+
+  <!-- CANVAS PRINCIPAL -->
+  <div class="canvas-grid">
+
+    <!-- 1. Socios Clave (span 2 rows) -->
+    <div class="block block-purple block-tall" onclick="showDetail('socios')">
+      <span class="block-num">01</span>
+      <span class="block-icon">🤝</span>
+      <div class="block-title">Socios Clave</div>
+      <div class="block-question">¿Quiénes nos ayudan a operar?</div>
+      <div class="click-hint">Ver detalle →</div>
+    </div>
+
+    <!-- 2. Actividades Clave -->
+    <div class="block block-teal" onclick="showDetail('actividades')">
+      <span class="block-num">02</span>
+      <span class="block-icon">⚡</span>
+      <div class="block-title">Actividades Clave</div>
+      <div class="block-question">¿Qué hacemos mejor?</div>
+      <div class="click-hint">Ver detalle →</div>
+    </div>
+
+    <!-- 3. Propuesta de Valor (span 2 rows) -->
+    <div class="block block-amber block-tall" onclick="showDetail('propuesta')">
+      <span class="block-num">03</span>
+      <span class="block-icon">💡</span>
+      <div class="block-title">Propuesta de Valor</div>
+      <div class="block-question">¿Por qué nos eligen a nosotros?</div>
+      <div class="click-hint">Ver detalle →</div>
+    </div>
+
+    <!-- 4. Relación con Clientes -->
+    <div class="block block-coral" onclick="showDetail('relacion')">
+      <span class="block-num">04</span>
+      <span class="block-icon">💬</span>
+      <div class="block-title">Relación con Clientes</div>
+      <div class="block-question">¿Cómo los atendemos?</div>
+      <div class="click-hint">Ver detalle →</div>
+    </div>
+
+    <!-- 5. Segmentos (span 2 rows) -->
+    <div class="block block-blue block-tall" onclick="showDetail('segmentos')">
+      <span class="block-num">05</span>
+      <span class="block-icon">🎯</span>
+      <div class="block-title">Segmentos de Clientes</div>
+      <div class="block-question">¿Para quién creamos valor?</div>
+      <div class="click-hint">Ver detalle →</div>
+    </div>
+
+    <!-- 6. Recursos Clave -->
+    <div class="block block-teal" onclick="showDetail('recursos')">
+      <span class="block-num">06</span>
+      <span class="block-icon">🏗️</span>
+      <div class="block-title">Recursos Clave</div>
+      <div class="block-question">¿Con qué contamos?</div>
+      <div class="click-hint">Ver detalle →</div>
+    </div>
+
+    <!-- 7. Canales -->
+    <div class="block block-coral" onclick="showDetail('canales')">
+      <span class="block-num">07</span>
+      <span class="block-icon">📡</span>
+      <div class="block-title">Canales</div>
+      <div class="block-question">¿Cómo llegamos a ellos?</div>
+      <div class="click-hint">Ver detalle →</div>
+    </div>
+
+  </div>
+
+  <!-- Fila de costos e ingresos -->
+  <div class="bottom-row">
+    <div class="block block-gray" onclick="showDetail('costos')">
+      <span class="block-num">08</span>
+      <span class="block-icon">📊</span>
+      <div class="block-title">Estructura de Costos</div>
+      <div class="block-question">¿Cuánto nos cuesta operar?</div>
+      <div class="click-hint">Ver detalle →</div>
+    </div>
+
+    <div class="block block-green" onclick="showDetail('ingresos')">
+      <span class="block-num">09</span>
+      <span class="block-icon">💰</span>
+      <div class="block-title">Fuentes de Ingresos</div>
+      <div class="block-question">¿Cómo y cuándo entra el dinero?</div>
+      <div class="click-hint">Ver detalle →</div>
+    </div>
+  </div>
+
+  <!-- PANEL DE DETALLE DINÁMICO -->
+  <div id="detail-panel"></div>
+
+  <!-- GUÍA DE IMPLEMENTACIÓN -->
+  <div class="impl-section">
+    <h2>Cómo implementarlo</h2>
+    <p>Un plan de acción real para una empresa recién creada</p>
+    <div class="steps-row">
+      <div class="step-card">
+        <div class="step-number">1</div>
+        <div class="step-week">Semana 1</div>
+        <h3>Dibuja tu Canvas</h3>
+        <p>Llena los 9 bloques con lo que sabes hoy. Usa post-its o papel. No busques perfección, busca claridad inicial.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-number">2</div>
+        <div class="step-week">Semana 2</div>
+        <h3>Valida con clientes</h3>
+        <p>Habla con al menos 5 personas de tu segmento. Pregúntales si tu propuesta de valor les resuelve algo real.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-number">3</div>
+        <div class="step-week">Semana 3</div>
+        <h3>Ajusta y pivota</h3>
+        <p>Con el feedback recibido, modifica los bloques que no se validen. Es normal cambiar de dirección.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-number">4</div>
+        <div class="step-week">Semana 4+</div>
+        <h3>Opera y mide</h3>
+        <p>Ejecuta el modelo validado. Revisa el Canvas cada mes para ajustarlo según los resultados reales.</p>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <p>Basado en la metodología de <strong>Alexander Osterwalder</strong> — Business Model Generation (2010)</p>
+    <p style="margin-top:8px; font-size:12px;">Haz clic en cualquier bloque del Canvas para explorar su contenido</p>
+  </footer>
+
+</div>
+
+<script>
+const data = {
+  socios: {
+    color: '#7c6fcf',
+    step: 'Bloque 01 · Socios Clave',
+    title: 'Socios Clave',
+    icon: '🤝',
+    cards: [
+      {
+        label: '¿Qué es?',
+        content: `<p>Son las personas, empresas u organizaciones externas con las que formas alianzas estratégicas para que tu negocio funcione de forma eficiente. Nadie construye un negocio solo.</p>`
+      },
+      {
+        label: 'Tipos de socios',
+        content: `<ul>
+          <li>Proveedores de materia prima o tecnología</li>
+          <li>Aliados estratégicos no competidores</li>
+          <li>Socios inversores o financieros</li>
+          <li>Distribuidores y revendedores</li>
+          <li>Comunidades y asociaciones del sector</li>
+        </ul>`
+      },
+      {
+        label: 'Ejemplo práctico',
+        content: `<span class="example-badge" style="color:#7c6fcf; border:1px solid rgba(124,111,207,0.3)">Clases de informática</span>
+        <p>Socios: Centro de cómputo local que te arrienda equipos, plataformas como Google Workspace o Canva que ofrecen licencias educativas gratis, y otros docentes con quienes colaboras en talleres.</p>`
+      }
+    ]
+  },
+  actividades: {
+    color: '#3bbfa0',
+    step: 'Bloque 02 · Actividades Clave',
+    title: 'Actividades Clave',
+    icon: '⚡',
+    cards: [
+      {
+        label: '¿Qué es?',
+        content: `<p>Son las acciones más importantes que tu empresa debe realizar todos los días para entregar su propuesta de valor. Si dejas de hacerlas, el negocio se detiene.</p>`
+      },
+      {
+        label: 'Tipos de actividades',
+        content: `<ul>
+          <li>Producción (fabricar, diseñar, programar)</li>
+          <li>Solución de problemas (consultoría, soporte)</li>
+          <li>Gestión de plataformas y redes</li>
+          <li>Marketing y ventas</li>
+          <li>Atención y fidelización de clientes</li>
+        </ul>`
+      },
+      {
+        label: 'Ejemplo práctico',
+        content: `<span class="example-badge" style="color:#3bbfa0; border:1px solid rgba(59,191,160,0.3)">Clases de informática</span>
+        <p>Actividades: Preparar material didáctico actualizado, impartir clases presenciales o en línea, mantener activas las redes sociales del negocio, y hacer seguimiento a los avances de los estudiantes.</p>`
+      }
+    ]
+  },
+  propuesta: {
+    color: '#c9a84c',
+    step: 'Bloque 03 · Propuesta de Valor',
+    title: 'Propuesta de Valor',
+    icon: '💡',
+    cards: [
+      {
+        label: '¿Qué es?',
+        content: `<p>Es el corazón del Canvas. Es la razón por la cual un cliente te elige a ti y no a la competencia. Describe qué problema resuelves o qué necesidad satisfaces de manera única.</p>`
+      },
+      {
+        label: 'Tipos de valor',
+        content: `<ul>
+          <li>Novedad (algo que no existía antes)</li>
+          <li>Mejora de rendimiento o calidad</li>
+          <li>Personalización (hecho para ti)</li>
+          <li>Precio (más barato o gratuito)</li>
+          <li>Conveniencia (más fácil o rápido)</li>
+        </ul>`
+      },
+      {
+        label: 'Ejemplo práctico',
+        content: `<span class="example-badge" style="color:#c9a84c; border:1px solid rgba(201,168,76,0.3)">Clases de informática</span>
+        <p>"Enseño informática de forma práctica y divertida usando videojuegos y proyectos reales, adaptado al nivel de cada estudiante, a un precio accesible para familias hondureñas."</p>`
+      }
+    ]
+  },
+  relacion: {
+    color: '#e05c4b',
+    step: 'Bloque 04 · Relación con Clientes',
+    title: 'Relación con Clientes',
+    icon: '💬',
+    cards: [
+      {
+        label: '¿Qué es?',
+        content: `<p>Define el tipo de relación que estableces con cada segmento de clientes: cómo los atraes, cómo los retienes y cómo haces crecer la relación con el tiempo.</p>`
+      },
+      {
+        label: 'Tipos de relación',
+        content: `<ul>
+          <li>Asistencia personal (atención directa)</li>
+          <li>Autoservicio (el cliente se sirve solo)</li>
+          <li>Servicios automatizados (chatbots, emails)</li>
+          <li>Comunidades (grupos, foros)</li>
+          <li>Cocreación (el cliente ayuda a crear)</li>
+        </ul>`
+      },
+      {
+        label: 'Ejemplo práctico',
+        content: `<span class="example-badge" style="color:#e05c4b; border:1px solid rgba(224,92,75,0.3)">Clases de informática</span>
+        <p>Relación personalizada con cada estudiante, grupo de WhatsApp con padres de familia para reportes de avance, y grupo de Discord para los estudiantes donde comparten proyectos.</p>`
+      }
+    ]
+  },
+  segmentos: {
+    color: '#3d8fd4',
+    step: 'Bloque 05 · Segmentos de Clientes',
+    title: 'Segmentos de Clientes',
+    icon: '🎯',
+    cards: [
+      {
+        label: '¿Qué es?',
+        content: `<p>Define los diferentes grupos de personas u organizaciones a los que tu empresa busca llegar y servir. Sin clientes, no existe ningún negocio. Este bloque es el punto de partida de todo.</p>`
+      },
+      {
+        label: 'Tipos de segmentos',
+        content: `<ul>
+          <li>Mercado masivo (todos en general)</li>
+          <li>Nicho de mercado (grupo específico)</li>
+          <li>Segmentado (varios grupos similares)</li>
+          <li>Diversificado (grupos muy distintos)</li>
+          <li>Plataformas multilaterales (dos tipos)</li>
+        </ul>`
+      },
+      {
+        label: 'Ejemplo práctico',
+        content: `<span class="example-badge" style="color:#3d8fd4; border:1px solid rgba(61,143,212,0.3)">Clases de informática</span>
+        <p>Segmento 1: Estudiantes de 13-18 años en San Pedro Sula. Segmento 2: Adultos que quieren reconvertirse al sector digital. Segmento 3: Pequeñas empresas que necesitan capacitar a sus empleados.</p>`
+      }
+    ]
+  },
+  recursos: {
+    color: '#3bbfa0',
+    step: 'Bloque 06 · Recursos Clave',
+    title: 'Recursos Clave',
+    icon: '🏗️',
+    cards: [
+      {
+        label: '¿Qué es?',
+        content: `<p>Son los activos más importantes que necesitas para que tu modelo de negocio funcione. Sin estos recursos, no puedes crear ni entregar tu propuesta de valor.</p>`
+      },
+      {
+        label: 'Tipos de recursos',
+        content: `<ul>
+          <li>Físicos (equipos, local, maquinaria)</li>
+          <li>Intelectuales (marca, patentes, conocimiento)</li>
+          <li>Humanos (talento del equipo)</li>
+          <li>Financieros (capital, líneas de crédito)</li>
+          <li>Tecnológicos (software, plataformas)</li>
+        </ul>`
+      },
+      {
+        label: 'Ejemplo práctico',
+        content: `<span class="example-badge" style="color:#3bbfa0; border:1px solid rgba(59,191,160,0.3)">Clases de informática</span>
+        <p>Recursos físicos: computadoras, proyector. Intelectuales: tu conocimiento en informática educativa, tu experiencia docente. Tecnológicos: plataformas como Moodle, Google Classroom, o Zoom.</p>`
+      }
+    ]
+  },
+  canales: {
+    color: '#e05c4b',
+    step: 'Bloque 07 · Canales',
+    title: 'Canales',
+    icon: '📡',
+    cards: [
+      {
+        label: '¿Qué es?',
+        content: `<p>Son los medios a través de los cuales tu empresa se comunica con los clientes y les entrega su propuesta de valor. Incluyen tanto cómo los encuentras como cómo les haces llegar el servicio.</p>`
+      },
+      {
+        label: 'Tipos de canales',
+        content: `<ul>
+          <li>Directos propios (web, tienda propia)</li>
+          <li>Directos de equipo (fuerza de ventas)</li>
+          <li>Indirectos (distribuidores, socios)</li>
+          <li>Digitales (redes sociales, email)</li>
+          <li>Físicos (local, ferias, eventos)</li>
+        </ul>`
+      },
+      {
+        label: 'Ejemplo práctico',
+        content: `<span class="example-badge" style="color:#e05c4b; border:1px solid rgba(224,92,75,0.3)">Clases de informática</span>
+        <p>Canal digital: página en Facebook e Instagram con contenido educativo gratuito. Canal directo: boca a boca entre padres de familia. Canal aliado: convenio con el colegio o instituto local.</p>`
+      }
+    ]
+  },
+  costos: {
+    color: '#5a5e6a',
+    step: 'Bloque 08 · Estructura de Costos',
+    title: 'Estructura de Costos',
+    icon: '📊',
+    cards: [
+      {
+        label: '¿Qué es?',
+        content: `<p>Describe todos los costos en los que incurres para operar tu modelo de negocio. Te ayuda a entender cuánto necesitas generar mínimo para no perder dinero y cuándo comenzarás a ganar.</p>`
+      },
+      {
+        label: 'Tipos de costos',
+        content: `<ul>
+          <li>Costos fijos (renta, salarios, internet)</li>
+          <li>Costos variables (materiales, publicidad)</li>
+          <li>Economías de escala (más clientes, menos costo por uno)</li>
+          <li>Costos de adquisición de clientes</li>
+          <li>Inversión inicial (equipos, registro legal)</li>
+        </ul>`
+      },
+      {
+        label: 'Ejemplo práctico',
+        content: `<span class="example-badge" style="color:#5a5e6a; border:1px solid rgba(90,94,106,0.3)">Clases de informática</span>
+        <p>Fijos: internet (L. 800/mes), plataformas (L. 400/mes). Variables: materiales didácticos, publicidad en Facebook. Inversión: computadoras, cámara para clases en línea.</p>`
+      }
+    ]
+  },
+  ingresos: {
+    color: '#4aae7a',
+    step: 'Bloque 09 · Fuentes de Ingresos',
+    title: 'Fuentes de Ingresos',
+    icon: '💰',
+    cards: [
+      {
+        label: '¿Qué es?',
+        content: `<p>Representa el dinero que tu empresa genera de cada segmento de clientes. Debes saber exactamente cómo, cuándo y cuánto te pagan los clientes por tu propuesta de valor.</p>`
+      },
+      {
+        label: 'Tipos de ingresos',
+        content: `<ul>
+          <li>Pago único por servicio o producto</li>
+          <li>Suscripción mensual o anual</li>
+          <li>Freemium (gratis con versión premium)</li>
+          <li>Publicidad y patrocinios</li>
+          <li>Comisión por intermediación</li>
+        </ul>`
+      },
+      {
+        label: 'Ejemplo práctico',
+        content: `<span class="example-badge" style="color:#4aae7a; border:1px solid rgba(74,174,122,0.3)">Clases de informática</span>
+        <p>Ingreso 1: Mensualidad por estudiante (L. 500-800/mes). Ingreso 2: Talleres puntuales de fin de semana. Ingreso 3: Capacitaciones corporativas a empresas locales. Ingreso 4: Cursos grabados en línea.</p>`
+      }
+    ]
+  }
+};
+
+let activeBlock = null;
+
+function showDetail(key) {
+  const d = data[key];
+  const panel = document.getElementById('detail-panel');
+
+  // Quitar active de todos los bloques
+  document.querySelectorAll('.block').forEach(b => b.classList.remove('active'));
+
+  // Si hacemos clic en el mismo bloque activo, cerramos
+  if (activeBlock === key) {
+    panel.classList.remove('visible');
+    panel.innerHTML = '';
+    activeBlock = null;
+    return;
+  }
+
+  activeBlock = key;
+
+  // Marcar bloque activo
+  const blocks = document.querySelectorAll('.block');
+  blocks.forEach(b => {
+    if (b.getAttribute('onclick') === `showDetail('${key}')`) {
+      b.classList.add('active');
+    }
+  });
+
+  panel.style.setProperty('--panel-color', d.color);
+  panel.innerHTML = `
+    <div style="position:absolute;top:0;left:0;right:0;height:4px;background:${d.color};border-radius:16px 16px 0 0;"></div>
+    <div class="detail-header">
+      <div class="detail-icon">${d.icon}</div>
+      <div class="detail-meta">
+        <div class="detail-step" style="color:${d.color}">${d.step}</div>
+        <h2>${d.title}</h2>
+      </div>
+    </div>
+    <div class="detail-body">
+      ${d.cards.map(c => `
+        <div class="detail-card">
+          <h3>${c.label}</h3>
+          ${c.content}
+        </div>
+      `).join('')}
+    </div>
+  `;
+
+  panel.classList.add('visible');
+  panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+</script>
+</body>
+</html>
